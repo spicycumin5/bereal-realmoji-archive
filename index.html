@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reactions worth keeping: a BeReal case study</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="case-study.css">
+</head>
+<body class="case">
+  <article class="study">
+    <header>
+      <h1>Reactions worth keeping</h1>
+      <p class="lead">A proposal to give BeReal users a reason to react to their friends: every RealMoji they send becomes a memory of their own.</p>
+    </header>
+
+    <section>
+      <h2>Context: a reaction tells someone they were seen</h2>
+      <p>Posting a BeReal is a small risk. You share an ordinary moment, unfiltered, and wait to see if anyone notices. When a friend answers with their own face, it reminds you that you're seen and wanted. That makes it easier to post again tomorrow.</p>
+      <ol class="loop" id="loop"></ol>
+      <p>Research points the same way. In <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4941475">a large experiment on Facebook</a>, people who received more feedback from friends were more likely to keep posting, and gave more feedback to others.</p>
+      <p>But the person reacting gets little back. Their friend enjoys the RealMoji, while the face they made is soon forgotten. An Instant RealMoji can't be reused, and a deleted one can't be recovered.</p>
+    </section>
+
+    <section>
+      <h2>Solution: let people keep the faces they make</h2>
+      <p>Reacting should give something to both friends. The one who posted feels seen, and the one who reacted keeps the moment.</p>
+
+      <h3>Every reaction is saved</h3>
+      <p>Each RealMoji you send joins a private archive on your profile, beside the BeReals you sent it to.</p>
+      <button data-do="go" data-to="archive">Open the archive</button>
+
+      <h3>Deleted faces stay</h3>
+      <p>You can replace a RealMoji in your reactions without losing the old one.</p>
+      <button data-do="go" data-to="face/f9">See a deleted RealMoji</button>
+
+      <h3>Old reactions come back</h3>
+      <p>Faces you made a week, a month and a year ago return at the top of your feed, just above your friends' new BeReals. Remembering the last reaction leads straight into the next one.</p>
+      <button data-do="home">See old reactions</button>
+    </section>
+  </article>
+
+  <aside class="demo" aria-label="Working demo">
+    <div class="phone">
+      <div class="status" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 64 14" fill="currentColor"><rect y="9" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" width="3" height="13" rx="1"/><path d="M24 5Q31-1 38 5L36.300 6.800Q31 2.500 25.700 6.800ZM27.300 8.500Q31 5.500 34.700 8.500L31 12.500Z"/><rect x="43.500" y="1" width="17" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="45" y="2.500" width="14" height="8" rx="1.700"/><rect x="61.500" y="4.500" width="1.500" height="4" rx=".7" opacity=".5"/></svg></div>
+      <main id="screen" tabindex="-1"></main>
+      <div id="toast" role="status"></div>
+      <div id="overlay" hidden></div>
+    </div>
+    <p class="disclaimer">Working demo: tap the smiley on a friend's BeReal.<br>Concept only, not affiliated with BeReal.</p>
+  </aside>
+
+  <script src="art.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // The loop, drawn with the demo's own BeReals and RealMojis.
+    const [post] = FEED;
+    const friend = FRIENDS[post.friend];
+    const next = { ...post, scene: "beach", image: null, selfieImage: null, selfie: { expression: "happy", bg: "#e8a06c", top: "#e0b04c" } };
+    const step = (inside, text) => `<li><div class="shot">${inside}</div><p>${text}</p></li>`;
+    $("#loop").innerHTML =
+      step(dualPhoto(post), `${friend.name} posts`) +
+      step(dualPhoto(post) + `<div class="reply">${realmoji(faceById("f1"))}</div>`, "You react") +
+      step(dualPhoto(next), `${friend.name} feels seen, and posts again`);
+
+    // On narrow screens the phone sits below the text, so bring it into view.
+    document.querySelectorAll(".study [data-do]").forEach((button) =>
+      button.addEventListener("click", () => {
+        if (matchMedia("(max-width: 800px)").matches) $(".phone").scrollIntoView({ block: "center" });
+      }));
+  </script>
+</body>
+</html>
